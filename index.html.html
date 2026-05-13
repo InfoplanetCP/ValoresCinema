@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valores CINEMA | Estrella Cineplanet</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0620;
+  --surface:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.12);
+  --gold:#f5c518;
+  --gold-soft:#fde68a;
+  --cyan:#00e5ff;
+  --green:#69f0ae;
+  --pink:#ff4081;
+  --gray:#9090b0;
+  --white:#fff;
+}
+html{background:#0f0620}
+html,body{height:100%;overflow-x:hidden}
+body{
+  font-family:'Nunito',sans-serif;
+  background:#0f0620;
+  color:var(--white);
+  min-height:100vh;
+}
+
+/* STARS */
+#stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* GLOBAL */
+.z1{position:relative;z-index:1}
+
+/* ========== INTRO ========== */
+#screen-intro{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px;
+  background-color:#0f0620;background-image:radial-gradient(ellipse 80% 60% at 50% 20%,#3a0f7a 0%,rgba(15,6,32,0) 70%);
+}
+.film-strip{
+  display:flex;gap:6px;margin-bottom:28px;
+  opacity:0;animation:fadeUp 0.6s 0.2s forwards;
+}
+.film-hole{
+  width:20px;height:20px;border-radius:4px;
+  background:rgba(255,255,255,0.15);
+  border:1.5px solid rgba(255,255,255,0.2);
+}
+.intro-kicker{
+  font-size:0.72rem;letter-spacing:5px;color:var(--gray);
+  text-transform:uppercase;margin-bottom:14px;
+  opacity:0;animation:fadeUp 0.6s 0.3s forwards;
+}
+.intro-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4rem,14vw,9rem);
+  letter-spacing:10px;
+  background:linear-gradient(135deg,#f5c518 0%,#fff8c4 50%,#e6a800 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+  filter:drop-shadow(0 0 40px rgba(245,197,24,0.5));
+  opacity:0;animation:fadeUp 0.7s 0.4s forwards;
+}
+.intro-sub{
+  font-size:clamp(0.9rem,3vw,1.15rem);
+  color:rgba(255,255,255,0.7);margin:16px 0 32px;
+  line-height:1.7;max-width:480px;
+  opacity:0;animation:fadeUp 0.6s 0.6s forwards;
+}
+.intro-sub strong{color:var(--gold)}
+.letters-preview{
+  display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+  margin-bottom:36px;
+  opacity:0;animation:fadeUp 0.6s 0.7s forwards;
+}
+.lp-item{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:0.65rem;font-weight:700;color:var(--gray);
+  text-transform:uppercase;letter-spacing:1px;
+}
+.lp-block{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.6rem;
+  box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+.btn-cta{
+  background:linear-gradient(135deg,#f5c518,#e6a800);
+  color:#1a0a2e;border:none;
+  padding:18px 52px;
+  font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:4px;
+  border-radius:60px;cursor:pointer;
+  box-shadow:0 8px 32px rgba(245,197,24,0.4);
+  transition:all 0.3s;
+  opacity:0;animation:fadeUp 0.6s 0.9s forwards;
+}
+.btn-cta:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(245,197,24,0.6)}
+
+/* ========== JOURNEY ========== */
+#screen-journey{display:none;position:relative;z-index:1;min-height:100vh;flex-direction:column;background:#0f0620}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(15,6,32,0.9);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(245,197,24,0.15);
+  padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.topbar-brand{
+  font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:3px;
+  color:var(--gold);white-space:nowrap;
+}
+.prog-letters{display:flex;gap:6px}
+.pl{
+  width:38px;height:38px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.2rem;
+  border:1.5px solid rgba(245,197,24,0.25);
+  color:rgba(245,197,24,0.25);
+  transition:all 0.4s;
+}
+.pl.done{background:var(--gold);color:#1a0a2e;border-color:var(--gold);box-shadow:0 0 12px rgba(245,197,24,0.5)}
+.pl.active{color:var(--gold);border-color:var(--gold);animation:pulsePl 1.8s ease-in-out infinite}
+@keyframes pulsePl{0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,0.4)}50%{box-shadow:0 0 0 5px rgba(245,197,24,0)}}
+
+/* VALOR BODY */
+.valor-body{
+  flex:1;padding:20px 16px 40px;
+  max-width:700px;width:100%;margin:0 auto;
+}
+
+/* Header */
+.valor-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.vl-badge{
+  width:66px;height:66px;flex-shrink:0;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:2.4rem;
+  box-shadow:0 8px 24px rgba(0,0,0,0.5);
+}
+.vh-text h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.3rem,5vw,2rem);letter-spacing:1.5px;line-height:1.1;
+}
+.vh-text p{font-size:0.8rem;color:var(--gray);margin-top:4px;line-height:1.4}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--gray);padding:9px 16px;border-radius:24px;
+  font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:800;
+  cursor:pointer;transition:all 0.25s;white-space:nowrap;
+}
+.tab-btn.active{background:var(--gold);color:#1a0a2e;border-color:var(--gold)}
+
+/* Content panels */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp 0.4s forwards}
+
+/* Description */
+.desc-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:22px;margin-bottom:14px;
+}
+.desc-emoji{font-size:2.4rem;margin-bottom:10px}
+.desc-card p{font-size:0.95rem;line-height:1.75;color:rgba(255,255,255,0.9)}
+
+.tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tip-card{
+  background:var(--surface);border-radius:14px;padding:14px;
+  border-left:3px solid var(--gold);
+}
+.tip-card .icon{font-size:1.3rem;margin-bottom:8px;display:block}
+.tip-card p{font-size:0.8rem;line-height:1.55;color:rgba(255,255,255,0.85)}
+
+.dato-box{
+  background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.25);
+  border-radius:16px;padding:18px;display:flex;gap:14px;align-items:flex-start;
+}
+.dato-box p{font-size:0.88rem;line-height:1.6;color:var(--gold-soft)}
+
+/* Scenario */
+.scene-card{
+  background:linear-gradient(135deg,rgba(107,33,168,0.25),rgba(0,229,255,0.04));
+  border:1px solid rgba(0,229,255,0.2);
+  border-radius:20px;padding:22px;
+}
+.scene-label{
+  font-size:0.68rem;font-weight:900;letter-spacing:3px;
+  color:var(--cyan);text-transform:uppercase;margin-bottom:12px;
+}
+.scene-text{font-size:0.94rem;line-height:1.7;margin-bottom:20px;color:rgba(255,255,255,0.95)}
+.options{display:flex;flex-direction:column;gap:9px}
+.opt-btn{
+  background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.13);
+  color:var(--white);padding:13px 16px;border-radius:13px;
+  text-align:left;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:700;
+  transition:all 0.25s;display:flex;align-items:flex-start;gap:10px;
+}
+.opt-btn:hover:not(:disabled){background:rgba(255,255,255,0.1);transform:translateX(3px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn.correct{background:rgba(105,240,174,0.18);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(255,64,129,0.12);border-color:var(--pink);color:#ffb3c1}
+.opt-letter{
+  width:26px;height:26px;flex-shrink:0;border-radius:7px;
+  background:rgba(255,255,255,0.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.72rem;font-weight:900;
+}
+.feedback{
+  margin-top:14px;padding:14px 16px;border-radius:13px;
+  display:none;font-size:0.88rem;line-height:1.6;
+}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(105,240,174,0.12);border:1px solid rgba(105,240,174,0.3);color:var(--green)}
+.feedback.nope{background:rgba(255,64,129,0.08);border:1px solid rgba(255,64,129,0.25);color:#ffb3c1}
+
+/* Video */
+.video-wrap{border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#000;margin-bottom:10px}
+.video-wrap iframe{width:100%;height:100%;border:none}
+.video-note{font-size:0.73rem;color:var(--gray);text-align:center;line-height:1.5}
+
+/* Nav */
+.nav-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:24px;gap:12px;
+}
+.btn-prev{
+  background:transparent;border:1.5px solid rgba(255,255,255,0.25);
+  color:var(--white);padding:13px 22px;border-radius:50px;
+  font-family:'Bebas Neue',sans-serif;font-size:0.95rem;letter-spacing:2px;
+  cursor:pointer;transition:all 0.25s;
+}
+.btn-prev:hover{border-color:rgba(255,255,255,0.6)}
+.btn-prev:disabled{opacity:0.25;cursor:not-allowed}
+.count-tag{font-size:0.75rem;color:var(--gray);font-weight:700}
+.btn-next{
+  background:linear-gradient(135deg,#f5c518,#e6a800);
+  color:#1a0a2e;border:none;padding:13px 28px;
+  font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;
+  border-radius:50px;cursor:pointer;
+  box-shadow:0 6px 20px rgba(245,197,24,0.3);
+  transition:all 0.25s;
+}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(245,197,24,0.5)}
+
+/* ========== FINAL ========== */
+#screen-final{
+  display:none;position:relative;z-index:1;
+  min-height:100vh;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px;
+  background-color:#0f0620;background-image:radial-gradient(ellipse 80% 50% at 50% 10%,#3a0f7a 0%,rgba(15,6,32,0) 70%);
+}
+.final-burst{font-size:3.5rem;animation:bounce 1s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-12px) rotate(5deg)}}
+.final-h{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.5rem,10vw,5.5rem);letter-spacing:4px;
+  background:linear-gradient(135deg,#f5c518,#fff8c4);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin:12px 0 4px;
+}
+.final-sub{font-size:0.75rem;letter-spacing:4px;color:var(--gray);text-transform:uppercase;margin-bottom:28px}
+.final-cinema{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.fc-block{
+  width:54px;height:54px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.7rem;
+  box-shadow:0 6px 20px rgba(0,0,0,0.4);
+  animation:popIn 0.5s both;
+}
+@keyframes popIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.final-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:10px;max-width:580px;width:100%;margin:0 auto 28px;text-align:left;
+}
+.fg-item{
+  background:var(--surface);border-radius:14px;padding:13px;
+  display:flex;align-items:center;gap:10px;
+}
+.fg-badge{
+  width:34px;height:34px;flex-shrink:0;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;
+}
+.fg-text{font-size:0.76rem;font-weight:700;color:rgba(255,255,255,0.85);line-height:1.4}
+.fg-key{font-size:0.65rem;color:var(--gray);font-weight:600}
+.final-msg{
+  font-size:0.92rem;line-height:1.8;max-width:480px;
+  color:rgba(255,255,255,0.8);margin-bottom:32px;
+}
+.final-msg strong{color:var(--gold)}
+
+/* Color classes */
+.c-bg{background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+.i-bg{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+.n-bg{background:linear-gradient(135deg,#059669,#10b981)}
+.e-bg{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.m-bg{background:linear-gradient(135deg,#dc2626,#ef4444)}
+.a-bg{background:linear-gradient(135deg,#db2777,#ec4899)}
+
+.c-bl{border-left-color:#7c3aed!important}
+.i-bl{border-left-color:#06b6d4!important}
+.n-bl{border-left-color:#10b981!important}
+.e-bl{border-left-color:#f59e0b!important}
+.m-bl{border-left-color:#ef4444!important}
+.a-bl{border-left-color:#ec4899!important}
+
+/* Score */
+.score-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.3);
+  border-radius:50px;padding:8px 18px;
+  font-weight:800;font-size:0.9rem;color:var(--gold);
+  margin-bottom:24px;
+}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.an{opacity:0;animation:fadeUp 0.45s forwards}
+
+@media(max-width:480px){
+  .tips-grid{grid-template-columns:1fr}
+  .final-grid{grid-template-columns:1fr}
+  .prog-letters{gap:4px}
+  .pl{width:33px;height:33px;font-size:1rem;border-radius:7px}
+}
+</style>
+</head>
+<body>
+
+<div style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0f0620;z-index:-1"></div>
+<canvas id="stars-canvas"></canvas>
+
+<!-- ===== INTRO ===== -->
+<div id="screen-intro">
+  <div class="film-strip">
+    <div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole" style="background:var(--gold);opacity:0.7"></div>
+    <div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole" style="background:var(--gold);opacity:0.7"></div>
+    <div class="film-hole"></div>
+  </div>
+  <p class="intro-kicker">Estrella Cineplanet · Entrenamiento</p>
+  <div class="intro-logo">CINEMA</div>
+  <p class="intro-sub">
+    6 valores. 6 retos. Una sola misión.<br>
+    <strong>Descubre por qué estos valores no son palabras en una pared</strong> — son lo que te hace parte de algo especial.
+  </p>
+  <div class="letters-preview" id="lp"></div>
+  <button class="btn-cta" onclick="startJourney()">¡COMENZAR! &nbsp;🚀</button>
+</div>
+
+<!-- ===== JOURNEY ===== -->
+<div id="screen-journey" style="display:none;flex-direction:column;">
+  <div class="topbar">
+    <span class="topbar-brand">🎬 CINEMA</span>
+    <div class="prog-letters" id="prog"></div>
+  </div>
+  <div class="valor-body" id="valor-body"></div>
+</div>
+
+<!-- ===== FINAL ===== -->
+<div id="screen-final" style="display:none;flex-direction:column;">
+  <div class="final-burst">🎬</div>
+  <div class="final-h">¡LO LOGRASTE!</div>
+  <p class="final-sub">Valores CINEMA · Desbloqueados</p>
+  <div class="score-badge" id="final-score"></div>
+  <div class="final-cinema" id="final-cinema"></div>
+  <div class="final-grid" id="final-grid"></div>
+  <p class="final-msg">
+    Ahora llevas estos 6 valores contigo. Recuerda: no son reglas —<br>
+    son <strong>tu forma de ser</strong> en el trabajo. Cada interacción, cada decisión,<br>
+    cada día es una oportunidad de vivirlos. 🌟
+  </p>
+  <button class="btn-cta" onclick="resetJourney()">VOLVER AL INICIO</button>
+</div>
+
+<script>
+/* ============ STARS ============ */
+(function(){
+  const c=document.getElementById('stars-canvas');
+  const ctx=c.getContext('2d');
+  let W,H,stars=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
+  function init(){
+    stars=[];
+    for(let i=0;i<120;i++){
+      stars.push({
+        x:Math.random()*W,y:Math.random()*H,
+        r:Math.random()*1.8+0.3,
+        op:Math.random(),dop:(Math.random()*0.008+0.002)*(Math.random()<0.5?1:-1)
+      });
+    }
+  }
+  function draw(){
+    ctx.fillStyle='#0f0620';
+    ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.op+=s.dop;
+      if(s.op<=0||s.op>=1)s.dop*=-1;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(245,197,24,${s.op.toFixed(2)})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();init();draw();
+  window.addEventListener('resize',()=>{resize();init()});
+})();
+
+/* ============ DATA ============ */
+const V=[
+  {
+    key:'C',name:'Centrados en el Cliente',
+    tag:'Nos ponemos en sus zapatos — siempre.',
+    bg:'c-bg',bl:'c-bl',emoji:'🎯',
+    desc:'Cuando eres Centrad@ en el Cliente, dejas de ver tu trabajo como "cobrar entradas" y empiezas a verlo como crear experiencias que la gente recuerda. No se trata de un guión — se trata de empatía real que llega antes de que el cliente la pida.',
+    tips:[
+      {i:'👟',t:'Ponte en sus zapatos: ¿cómo quieres que te traten cuando tú eres el cliente?'},
+      {i:'🔮',t:'Anticipa lo que necesitan antes de que lo pidan. Eso es el siguiente nivel.'},
+      {i:'💬',t:'Escucha de verdad, no solo para responder. La diferencia se nota.'},
+      {i:'⭐',t:'Lo bueno cumple expectativas. Lo extraordinario las supera — siempre.'},
+    ],
+    scene:{
+      txt:'Son las 7:05pm. Una familia llega tarde a "Intensamente 2" que empezó a las 7:00pm. El papá explica que hubo tráfico horrible. Los niños están con los ojitos tristes. ¿Qué haces?',
+      opts:[
+        'Les explicas que ya no pueden entrar porque interrumpiría a los demás.',
+        'Los acompañas con discreción hasta su butaca y les das un resumen cortito de lo que se perdieron.',
+        'Los dejas entrar solos — que se ubiquen como puedan.',
+        'Les ofreces ver la próxima función con un upgrade de asientos como gesto de buena voluntad.',
+      ],
+      ok:3,
+      okMsg:'¡Exacto! 🌟 La opción D va más allá de lo esperado. Conviertes un momento frustrante en uno memorable. Eso es centrarse en el cliente de verdad: no solo "resolver" — sino sorprender.',
+      noMsg:'Piénsalo de nuevo. El valor no es solo "atender", es superar expectativas. ¿Qué opción convierte este momento difícil en algo positivo que recuerden?',
+    },
+    yt:'1Evwgu369Jw',
+    ytLabel:'📺 "Empatía" — Brené Brown · RSA Animate (2 min) · Súper rápido y poderoso',
+    dato:'📊 El 86% de los clientes pagan MÁS por una mejor experiencia. No se trata del precio — se trata de cómo los haces sentir.',
+  },
+  {
+    key:'I',name:'Íntegros y Transparentes',
+    tag:'Hacemos lo correcto aunque nadie nos vea.',
+    bg:'i-bg',bl:'i-bl',emoji:'🔍',
+    desc:'Integridad no es solo "no robar". Es decir la verdad aunque sea incómodo, reconocer un error antes de que alguien más lo note, y actuar exactamente igual cuando hay cámaras que cuando no las hay. Es coherencia total entre lo que dices y lo que haces.',
+    tips:[
+      {i:'🪞',t:'Pregúntate: ¿estaría bien si mi jefe viera esto ahora mismo?'},
+      {i:'🗣️',t:'Habla aunque sea difícil. El silencio puede ser su propia forma de deshonestidad.'},
+      {i:'✋',t:'Admite el error rápido. Los problemas pequeños se vuelven enormes cuando se esconden.'},
+      {i:'🤝',t:'Sé congruente: lo que dices y lo que haces deben coincidir siempre.'},
+    ],
+    scene:{
+      txt:'Estás cerrando caja y notas que hay S/. 80 de más. Nadie te vio. Podría ser "un error del sistema" y nadie se enteraría. ¿Qué haces?',
+      opts:[
+        'Lo guardas — total, el sistema falla a veces y nadie va a saber.',
+        'Lo reportas inmediatamente a tu supervisor con todos los detalles.',
+        'Esperas a ver si alguien lo reclama antes de hacer algo.',
+        'Lo dejas en la caja sin decir nada — el sistema lo resolverá solo.',
+      ],
+      ok:1,
+      okMsg:'¡Correcto! 💯 La opción B es integridad pura. No importa que nadie lo vea — TÚ lo sabes, y eso es lo que cuenta. Esa consistencia es lo que construye confianza real a largo plazo.',
+      noMsg:'No quite. 🔍 La integridad se mide exactamente en estos momentos donde nadie está mirando. ¿Qué acción refleja verdaderamente quién eres?',
+    },
+    yt:'lmyZMtPVodo',
+    ytLabel:'📺 "Por qué los buenos líderes te hacen sentir seguro" — Simon Sinek · TED',
+    dato:'🧠 Equipos con alta integridad tienen 3x más empleados comprometidos. La confianza no se compra — se construye con cada decisión, por pequeña que sea.',
+  },
+  {
+    key:'N',name:'Naturalmente Innovadores',
+    tag:'Si siempre haces lo mismo, siempre obtendrás lo mismo.',
+    bg:'n-bg',bl:'n-bl',emoji:'💡',
+    desc:'Ser innovador no significa inventar el iPhone. Significa preguntarte "¿hay una forma mejor de hacer esto?" cada día. La creatividad no es un talento que se tiene o no — es un hábito que se entrena con curiosidad y ganas de mejorar.',
+    tips:[
+      {i:'🤔',t:'Cuando algo falla, pregunta "¿por qué?" cinco veces hasta llegar a la raíz real del problema.'},
+      {i:'🌱',t:'Las ideas pequeñas también cuentan. La mejora continua suma más de lo que crees.'},
+      {i:'😅',t:'El error es parte del proceso. Si nunca te equivocas, no estás intentando cosas nuevas.'},
+      {i:'👀',t:'Observa otros sectores — el cine puede aprender del retail, del gaming, del diseño. Todo inspira.'},
+    ],
+    scene:{
+      txt:'Notas que SIEMPRE la misma pregunta en boletería: "¿Cuál película me recomiendas?" y genera cola. Tienes una idea para resolver esto de raíz. ¿Cuál es la mejor acción?',
+      opts:[
+        'Seguir respondiendo uno a uno — así siempre ha funcionado y no está mal.',
+        'Propones un panel digital en la entrada con las pelis más vistas y reviews rápidas de los mismos colaboradores.',
+        'Les dices a los clientes que revisen la app antes de llegar.',
+        'Comentas la idea con un amigo y ya — no es tu responsabilidad implementarla.',
+      ],
+      ok:1,
+      okMsg:'¡Brillante! 💡 La opción B propone una solución que escala: resuelve el problema para TODOS los clientes, no solo para uno. Y encima da protagonismo al equipo. Eso es innovar.',
+      noMsg:'¡Casi! Lo más innovador es proponer una solución que no solo te ayude a ti, sino que cambie la experiencia para todos. Piensa en escala.',
+    },
+    yt:'d79gTlX-LgM',
+    ytLabel:'📺 "Cómo construir tu confianza creativa" — David Kelley · TED',
+    dato:'🚀 El 84% de ejecutivos dicen que la innovación es clave para crecer — pero solo el 6% está satisfecho con su nivel innovador. El espacio para mejorar es enorme. Y es tuyo.',
+  },
+  {
+    key:'E',name:'Equipo',
+    tag:'Somos parte de un todo. Lo que haces (o no haces) importa.',
+    bg:'e-bg',bl:'e-bl',emoji:'🤝',
+    desc:'En un equipo de verdad, tu éxito es el éxito del grupo — y el grupo también te lleva cuando estás en un mal día. No se trata de hacer lo tuyo y ya. Se trata de estar presente para los demás, aunque no te lo pidan.',
+    tips:[
+      {i:'🎯',t:'Cuando termines lo tuyo, pregunta: "¿en qué más puedo ayudar?" — esa pregunta vale mucho.'},
+      {i:'🧩',t:'Cada rol es importante. Sin el de limpieza, proyección, ni boletería — no hay función.'},
+      {i:'🔊',t:'Comunica. Los equipos fallan por silencio, no por falta de talento.'},
+      {i:'🏆',t:'Celebra los logros de tus compañeros como si fueran tuyos — porque también lo son.'},
+    ],
+    scene:{
+      txt:'Es sábado, la función de las 8pm está sold out. Tu compañera de confitería está desbordada con la cola. Tú acabas de terminar tu tarea y tienes 15 minutos libres. ¿Qué haces?',
+      opts:[
+        'Me quedo en mi área porque es mi responsabilidad y ya hice lo mío.',
+        'Me acerco y le pregunto en qué la puedo apoyar — aunque no sea exactamente mi área.',
+        'Le aviso al supervisor que mi compañera necesita apoyo y espero instrucciones.',
+        'Espero que llegue otro compañero que esté más disponible.',
+      ],
+      ok:1,
+      okMsg:'¡Así es! 🤝 La opción B es trabajo en equipo real. No esperas instrucciones — ves la necesidad y actúas. Eso es lo que distingue a un equipo extraordinario de uno simplemente bueno.',
+      noMsg:'Cerca, pero la respuesta más poderosa es la acción directa. Los mejores equipos no esperan que alguien más resuelva lo que ellos pueden resolver ahora.',
+    },
+    yt:'qp0HIF3SfI4',
+    ytLabel:'📺 "Cómo los grandes líderes inspiran la acción" — Simon Sinek · TED (el Golden Circle)',
+    dato:'📈 Google descubrió que el factor #1 en equipos de alto rendimiento no es el talento individual — es la seguridad psicológica: sentir que puedes hablar sin miedo a ser juzgado.',
+  },
+  {
+    key:'M',name:'Muy Determinados',
+    tag:'Nos comprometemos. Y cuando todo falla, seguimos igual.',
+    bg:'m-bg',bl:'m-bl',emoji:'🔥',
+    desc:'Determinación no es ser terco ni aguantar solo. Es comprometerte con el resultado aunque el camino sea difícil, pedir retroalimentación en lugar de defenderte, y levantarte después de cada tropiezo con algo aprendido.',
+    tips:[
+      {i:'🎯',t:'Cuando algo sale mal, pregunta "¿qué aprendí?" antes de buscar culpables.'},
+      {i:'🔄',t:'Pide retroalimentación activamente — no esperes la evaluación de fin de año.'},
+      {i:'💪',t:'El "no puedo" casi siempre es "no he intentado suficiente" o "no he pedido ayuda aún".'},
+      {i:'📊',t:'Define objetivos claros: ¿cómo sabes que lo lograste? El objetivo vago no se puede alcanzar.'},
+    ],
+    scene:{
+      txt:'El sistema de venta de entradas se cayó 20 minutos antes del estreno más esperado del año. La sala está llena de clientes desesperados. Eres el único disponible. ¿Qué haces?',
+      opts:[
+        'Entras en pánico y esperas que alguien con más experiencia tome el control.',
+        'Cierras boletería y pones un letrero de "fuera de servicio" hasta que se arregle.',
+        'Mantienes la calma, informas a los clientes con transparencia, buscas soluciones alternativas y escalas el problema a quien corresponde.',
+        'Te enojas visiblemente frente a los clientes — total, no es tu culpa.',
+      ],
+      ok:2,
+      okMsg:'¡Exacto! 🔥 La opción C es determinación en acción: calma bajo presión + comunicación honesta + búsqueda de soluciones + pedir ayuda cuando lo necesitas. Eso es madurez profesional real.',
+      noMsg:'La determinación no es "aguantar solo" ni rendirse. Es mantener la cabeza fría, comunicar bien y buscar soluciones incluso cuando el contexto es completamente caótico.',
+    },
+    yt:'H14bBuluwB8',
+    ytLabel:'📺 "Grit: el poder de la pasión y perseverancia" — Angela Duckworth · TED (~6 min, vale cada segundo)',
+    dato:'🧪 Angela Duckworth descubrió que el "grit" (determinación) predice el éxito MEJOR que el talento o el coeficiente intelectual. Y la mejor noticia: el grit se puede desarrollar.',
+  },
+  {
+    key:'A',name:'Apasionados por Nuestra Gente',
+    tag:'El ambiente que creamos ES el trabajo que hacemos.',
+    bg:'a-bg',bl:'a-bl',emoji:'❤️',
+    desc:'No puedes fingir que te importa la gente. La pasión por tu equipo significa ver más allá del rol: son personas con historias, sueños y días difíciles — igual que tú. Crear un ambiente de confianza e inclusión no es extra. Es parte del trabajo.',
+    tips:[
+      {i:'👋',t:'Saluda a todos por su nombre. Es un detalle pequeño con un impacto enorme.'},
+      {i:'🤗',t:'Pregunta cómo están de verdad — no como formalidad de pasillo.'},
+      {i:'🌱',t:'Apoya el desarrollo de tus compañeros: lo que sabes, compártelo.'},
+      {i:'🏡',t:'El ambiente de confianza lo construyes tú, con cada interacción del día.'},
+    ],
+    scene:{
+      txt:'Juan, un nuevo compañero de 18 años, llega su primer día muy nervioso. Nadie lo ha saludado todavía. Lo ves parado en la entrada sin saber bien qué hacer. ¿Qué haces?',
+      opts:[
+        'Lo dejas tranquilo — el primer día siempre es así, aprenderá solo como todos.',
+        'Lo observas de lejos por si necesita algo — no quieres incomodarlo.',
+        'Te acercas, te presentas con una sonrisa, le preguntas cómo se llama y le ofreces mostrarle cómo funciona todo.',
+        'Le señalas dónde está el manual de bienvenida y lo mandas a leer primero.',
+      ],
+      ok:2,
+      okMsg:'¡Perfecto! ❤️ La opción C es pasión por las personas en su forma más pura: ver a alguien que necesita ayuda y actuar — sin que te lo pidan. Así se crea cultura, una interacción a la vez.',
+      noMsg:'Piénsalo. ¿Cómo hubieras querido que te traten TÚ tu primer día? La respuesta a esa pregunta te dice exactamente qué hacer aquí.',
+    },
+    yt:'UF8uR6Z6KLc',
+    ytLabel:'📺 "Cómo encontrar el trabajo que amas" — Scott Dinsmore · TED',
+    dato:'💡 Gallup encontró que tener un "mejor amigo en el trabajo" aumenta la productividad en 50% y reduce la rotación. El vínculo humano no es un extra — es el núcleo.',
+  },
+];
+
+let cur=0,score=0,answered=[];
+
+/* ============ INTRO LETTERS ============ */
+(function(){
+  const lp=document.getElementById('lp');
+  V.forEach((v,i)=>{
+    const d=document.createElement('div');
+    d.className='lp-item';
+    d.innerHTML=`<div class="lp-block ${v.bg}">${v.key}</div>${v.name.split(' ')[0]}`;
+    d.style.animationDelay=(0.8+i*0.07)+'s';
+    lp.appendChild(d);
+  });
+})();
+
+/* ============ START ============ */
+function startJourney(){
+  cur=0;score=0;answered=Array(V.length).fill(null);
+  document.getElementById('screen-intro').style.display='none';
+  const j=document.getElementById('screen-journey');
+  j.style.display='flex';
+  renderProg();renderValor();
+}
+
+/* ============ PROGRESS ============ */
+function renderProg(){
+  document.getElementById('prog').innerHTML=V.map((v,i)=>`
+    <div class="pl ${i<cur?'done':''}${i===cur?' active':''}" title="${v.name}">
+      ${i<cur?'✓':v.key}
+    </div>`).join('');
+}
+
+/* ============ VALOR ============ */
+function renderValor(){
+  const v=V[cur];
+  const ans=answered[cur];
+  document.getElementById('valor-body').innerHTML=`
+    <div class="valor-head an" style="animation-delay:0s">
+      <div class="vl-badge ${v.bg}">${v.key}</div>
+      <div class="vh-text">
+        <h2>${v.name}</h2>
+        <p>${v.tag}</p>
+      </div>
+    </div>
+    <div class="tabs an" style="animation-delay:0.08s">
+      <button class="tab-btn active" onclick="tab(0)">📖 El Valor</button>
+      <button class="tab-btn" onclick="tab(1)">🎬 Escenario</button>
+      <button class="tab-btn" onclick="tab(2)">📺 Video</button>
+    </div>
+    <!-- PANEL 0 -->
+    <div class="panel active" id="p0">
+      <div class="desc-card an" style="animation-delay:0.12s">
+        <div class="desc-emoji">${v.emoji}</div>
+        <p>${v.desc}</p>
+      </div>
+      <div class="tips-grid an" style="animation-delay:0.18s">
+        ${v.tips.map(t=>`
+          <div class="tip-card ${v.bl}">
+            <span class="icon">${t.i}</span>
+            <p>${t.t}</p>
+          </div>`).join('')}
+      </div>
+      <div class="dato-box an" style="animation-delay:0.24s">
+        <span style="font-size:1.8rem">💡</span>
+        <p>${v.dato}</p>
+      </div>
+    </div>
+    <!-- PANEL 1 -->
+    <div class="panel" id="p1">
+      <div class="scene-card">
+        <div class="scene-label">🎬 Escenario del día — ¿Qué harías tú?</div>
+        <div class="scene-text">${v.scene.txt}</div>
+        <div class="options" id="opts">
+          ${v.scene.opts.map((o,i)=>`
+            <button class="opt-btn ${ans!==null&&i===v.scene.ok?'correct':''}${ans!==null&&i===ans&&ans!==v.scene.ok?' wrong':''}"
+              onclick="pick(${i})" id="opt${i}" ${ans!==null?'disabled':''}>
+              <span class="opt-letter">${'ABCD'[i]}</span>
+              <span>${o}</span>
+            </button>`).join('')}
+        </div>
+        <div class="feedback ${ans!==null?'show':''} ${ans!==null?(ans===v.scene.ok?'ok':'nope'):''}" id="fb">
+          ${ans!==null?(ans===v.scene.ok?'✅ '+v.scene.okMsg:'❌ '+v.scene.noMsg):''}
+        </div>
+      </div>
+    </div>
+    <!-- PANEL 2 -->
+    <div class="panel" id="p2">
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/${v.yt}?rel=0&modestbranding=1"
+          allow="accelerometer;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p class="video-note">${v.ytLabel}</p>
+    </div>
+    <!-- NAV -->
+    <div class="nav-row an" style="animation-delay:0.1s">
+      <button class="btn-prev" onclick="go(-1)" ${cur===0?'disabled':''}>← ATRÁS</button>
+      <span class="count-tag">${cur+1} / ${V.length}</span>
+      <button class="btn-next" onclick="go(1)">
+        ${cur===V.length-1?'TERMINAR 🎉':'SIGUIENTE →'}
+      </button>
+    </div>
+  `;
+  window.scrollTo(0,0);
+}
+
+function tab(n){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===n));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+}
+
+function pick(i){
+  if(answered[cur]!==null)return;
+  answered[cur]=i;
+  const v=V[cur];
+  if(i===v.scene.ok)score++;
+  // color buttons
+  v.scene.opts.forEach((_,j)=>{
+    const b=document.getElementById('opt'+j);
+    b.disabled=true;
+    if(j===v.scene.ok)b.classList.add('correct');
+    else if(j===i)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb');
+  const ok=i===v.scene.ok;
+  fb.className='feedback show '+(ok?'ok':'nope');
+  fb.innerHTML=(ok?'✅ '+v.scene.okMsg:'❌ '+v.scene.noMsg);
+}
+
+function go(dir){
+  const next=cur+dir;
+  if(next>=0&&next<V.length){cur=next;renderProg();renderValor();}
+  else if(next>=V.length){showFinal();}
+}
+
+/* ============ FINAL ============ */
+function showFinal(){
+  document.getElementById('screen-journey').style.display='none';
+  const f=document.getElementById('screen-final');
+  f.style.display='flex';
+  document.getElementById('final-score').innerHTML=
+    `🏆 &nbsp;Aciertos: ${score} / ${V.length}`;
+  document.getElementById('final-cinema').innerHTML=
+    V.map((v,i)=>`<div class="fc-block ${v.bg}" title="${v.name}" style="animation-delay:${i*0.1}s">${v.key}</div>`).join('');
+  document.getElementById('final-grid').innerHTML=
+    V.map(v=>`
+      <div class="fg-item">
+        <div class="fg-badge ${v.bg}">${v.key}</div>
+        <div>
+          <div class="fg-key">${v.emoji} ${v.key}</div>
+          <div class="fg-text">${v.name}</div>
+        </div>
+      </div>`).join('');
+  window.scrollTo(0,0);
+}
+
+function resetJourney(){
+  document.getElementById('screen-final').style.display='none';
+  document.getElementById('screen-intro').style.display='flex';
+}
+</script>
+</body>
+</html>
